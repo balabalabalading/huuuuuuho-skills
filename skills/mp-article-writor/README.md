@@ -6,21 +6,23 @@
 
 <a id="english"></a>
 
-A Claude Code Skill that routes software-update briefs, product reviews, workflow retrospectives, technical explainers, and narrative essays into suitable structures for WeChat Official Accounts (公众号). It covers an 11-step workflow from intent understanding to final article, static covers, explanatory illustrations, and delivery checks.
+A lightweight Agent Skill for creating WeChat Official Account (公众号) static articles across five genres: software-update briefs, product reviews, workflow retrospectives, technical explainers, and narrative essays. Built for modern frontier models (recommended: **Gemini 4-generation models**), v3.0.0 streamlines the workflow into 4 steps and defers SSPai typography proofreading to the final pass.
+
+> **Breaking Change in v3.0.0**: Because modern models have significantly improved in long-form structure and natural writing, v3.0.0 replaces the legacy 11-step serial workflow, pre-writing rule dumps, `.mp-article-review/` baseline copies, 32-item checklist, HKR scoring template, and 4,000–8,000 word target with a lean 4-step workflow. See [CHANGELOG.md](CHANGELOG.md) for migration details and rollback instructions (`131ca6d` for v2.2.0).
+>
+> **Model & Environment Recommendation**: Prefer **Gemini 4-generation models**. **Do not use this skill in Codex**, as Codex's coding-oriented system prompt interferes with writing voice and narrative rhythm.
 
 ## Features
 
-- **11-step article workflow**: Intent understanding → Style calibration → Outline and visual plan → Draft writing → Independent review → Fact-checking → Revision → Final self-check → Finished article → Static visual production → Delivery check
-- **Article-type routing**: Selects a primary structure for software-update briefs, product reviews, workflow retrospectives, technical explainers, or narrative essays
+- **4-step lightweight workflow**: Align intent & outline → Write first draft → Fact-check, polish & SSPai proofreading → Produce visuals & deliver
+- **Article-type routing**: Selects one primary structure for software-update briefs, product reviews, workflow retrospectives, technical explainers, or narrative essays (consolidated directly in `SKILL.md`)
 - **Release-brief mode**: Opens with the date or version range and an unordered update list, then explains each change, impact, use case, and essential boundary without per-section commit links
-- **WeChat heading levels**: Keeps one document title and uses level-three headings for all body sections so pasted articles match the native editor more closely
-- **Contextual anti-template review + fact-checking**: Subagent-powered reviews identify observable filler, repetition, inflated claims, structural formulas, and factual risks without treating words or punctuation as a blacklist
-- **Meaning-preserving revision**: Keeps an immutable first-draft baseline and checks facts, negation, scope, conditions, time, attribution, certainty, and author stance before final delivery
-- **Route-matched naturalness check**: Evaluates whether the finished article sounds natural for its selected type instead of forcing every article into a conversational voice
-- **Style calibration**: A neutral public baseline plus an optional external author profile, applied after article-type routing
+- **WeChat heading levels**: Keeps one `#` document title and uses `###` headings for all body sections so pasted articles match the native editor more closely
+- **Combined verification & polishing**: Verifies facts, attribution, scope, and certainty while allowing natural rhythm and readability improvements without distorting facts or author stance
+- **Post-draft SSPai proofreading**: Defers `references/行文风格指南.md` until the draft is settled so typography rules do not dilute creative focus during drafting, while preserving WeChat heading and short-paragraph precedence
+- **Style calibration**: A neutral public baseline plus an optional external author profile (`MP_ARTICLE_AUTHOR_PROFILE` or `~/.config/mp-article-writor/author-profile.md`)
 - **Two illustration styles**: Choose Guizang social-card layouts or Guizang material illustrations during intake; the WeChat composite cover always uses the social-card skill
-- **Local-first image delivery**: Produces one 3.35:1 composite WeChat cover, body illustrations, editable files, prompts, and relative Markdown image links by default; PicGo upload is optional
-- **Self-check checklist**: Four-layer quality gate — delivery rules, style consistency, HKR scoring, route-matched naturalness
+- **Local-first image delivery**: Produces one `2412×720` (`3.35:1`) composite WeChat cover, body illustrations, editable files, and relative Markdown image links by default; PicGo upload is optional
 
 ## Installation
 
@@ -41,7 +43,7 @@ npx skills add https://github.com/op7418/guizang-material-illustration --skill g
 
 The writing workflow still runs when either skill is missing. Visual outputs covered by the missing skill are listed as pending; the workflow does not fall back to the previous prompt-only delivery.
 
-Version 2.2.0 adds a contextual anti-template review that preserves meaning and certainty, replaces phrase-blacklist and fixed-rhythm checks with functional judgments, keeps an immutable first-draft review baseline, and adds preconfirmed full-workflow forward-eval cases for semantic drift. Version 2.1.1 moved author-specific voice and writing samples out of the public package, added an optional external author profile, and removed the preset writing-technique toolbox. Version 2.1.0 added article-type routing, a focused software-update brief format with consolidated source handling, and WeChat-friendly body headings. Version 2.0 replaced the previous prompt-only illustration workflow with actual static visual production. The previous stable source remains available at the `mp-article-writor--v1.0.0` tag.
+Version 3.0.0 is a **breaking change** motivated by upgraded model capabilities: it simplifies the 11-step serial workflow into 4 steps, moves the SSPai style guide to post-draft proofreading, folds `文章类型路由.md` and `去模板化审读.md` into `SKILL.md`, removes the `.mp-article-review/` baseline, 32-item checklist, HKR scoring template, and 4,000–8,000 word default range, recommends Gemini 4-generation models, and warns against running in Codex. All environment variables, external author profile paths, `local`/`picgo` publishing modes, and visual directory conventions remain backward-compatible. See [CHANGELOG.md](CHANGELOG.md) for full details. Earlier versions remain available at commit `131ca6d` (v2.2.0) and tags `mp-article-writor--v2.0.0` / `mp-article-writor--v1.0.0`.
 
 The repository default branch is `main`. Existing clones that still track `master` should migrate before the remote branch is removed:
 
@@ -123,22 +125,15 @@ Describe your writing needs in Claude Code and the Skill triggers automatically:
 - "Write a draft for my newsletter"
 - "Summarize the September 7 and 8 software updates as a concise WeChat brief"
 
-The Skill follows a strict 11-step workflow, completing each step before moving to the next.
+The Skill follows a lean 4-step workflow.
 
 ## Workflow
 
 ```
-Step 1  Understand intent     → Route article type; confirm angle, depth, theme, materials, illustration style, and output folder
-Step 2  Read references        → Apply the public style guide and an optional external author profile
-Step 3  Design outline & style → Present outline and visual script, await confirmation
-Step 4  Write first draft      → Follow all writing rules and preserve an immutable review baseline
-Step 5  Independent review     → Contextual anti-template review, semantic risk, logic, structure, and information density
-Step 6  Fact-checking          → Article facts, visual evidence, sources, and permissions
-Step 7  Revise draft           → Address feedback item by item
-Step 8  Final self-check       → Compare source materials, first-draft baseline, current draft, and visual plan
-Step 9  Finalize               → Recheck meaning after final content edits, then update file + report + title suggestions
-Step 10 Produce visuals        → Composite cover + body illustrations + local links or optional PicGo upload
-Step 11 Delivery check         → Dimensions, image-publishing status, labels, data, permissions, and static-only outputs
+Step 1  Align intent & outline         → Select article type, ask only missing gaps, confirm outline & visual list
+Step 2  Write first draft              → Apply optional author profile, draft naturally by information density
+Step 3  Verify, polish & SSPai check   → Fact-check, refine rhythm, load SSPai style guide for final typography pass
+Step 4  Produce visuals & deliver      → 2412×720 composite cover, body illustrations, local links or PicGo upload
 ```
 
 ## Customization
@@ -165,21 +160,23 @@ The profile may define preferences under any of the five existing article types,
 
 <a id="chinese"></a>
 
-一个 Claude Code Skill，根据软件更新简报、产品测评、工作流复盘、技术解析和叙事文章等类型，为微信公众号内容选择合适结构。覆盖从意图理解、大纲和视觉脚本、初稿撰写到静态配图生产与交付检查的完整工作流。
+一个面向新一代强写作模型的微信公众号静态图文创作 Skill，覆盖软件更新简报、产品测评、工作流复盘、技术解析和叙事观点五种文章类型。v3.0.0 将旧版 11 步严格流水线大幅精简为 4 步，并把少数派排版规范后置到终稿校对阶段。
+
+> **v3.0.0 破坏性变更说明**：随着新一代模型能力显著升级，旧版为弥补早期模型短板而堆叠的 11 步串行流程、写前千行规则加载、`.mp-article-review/` 基线副本、32 项自检清单、HKR 打分模板及 4,000–8,000 字默认篇幅区间反而会稀释上下文并限制表达力。v3.0.0 已将其精简为 4 步轻量流程，完整迁移与回退说明见 [CHANGELOG.md](CHANGELOG.md)（v2.2.0 对应提交 `131ca6d`）。
+>
+> **模型与环境建议**：优先使用 **Gemini 4 代模型**；**不要在 Codex 中使用本 Skill**，防止编程导向的系统 Prompt 影响文章语感与叙事节奏。
 
 ## 功能特性
 
-- **11 步文章工作流**：意图理解 → 风格校准 → 大纲和视觉脚本 → 初稿撰写 → 独立审读 → 事实核查 → 修改 → 终审自检 → 完成终稿 → 静态视觉生产 → 交付检查
-- **文章类型路由**：为软件更新简报、产品测评、工作流复盘、技术解析和叙事文章选择一个主结构
+- **4 步轻量工作流**：对齐意图与大纲 → 编写初稿 → 核查、提纯与少数派规范校对 → 视觉生产与交付
+- **文章类型路由**：为软件更新简报、产品测评、工作流复盘、技术解析和叙事观点选择一个主结构（规则已精简内置于 `SKILL.md`）
 - **更新简报模式**：以日期或版本范围和无序更新列表开头，逐项说明改动、影响、应用场景和必要边界，不在每节末尾附 commit 链接
-- **公众号标题层级**：保留一个文档主标题，正文章节统一使用三级标题，复制到公众号后更接近原生字号
-- **去模板化审读 + 事实核查**：通过 subagent 检查空泛、重复、意义拔高、公式化结构和事实风险，不把单个词语或标点当成禁用项
-- **语义保真修改**：保留不可覆盖的初稿基线，在最终交付前核对事实、否定、范围、条件、时间、归因、确定程度和作者立场
-- **按类型自然表达终审**：判断成稿是否符合所选文章类型，不把所有文章强行改成聊天语气
-- **风格校准**：公开中性基线 + 可选的外部作者画像，在文章类型路由之后应用
-- **两种正文插图风格**：在询问环节选择归藏 social-card 排版卡片或归藏 material 材质插图，公众号封面固定使用 social-card
-- **本地优先的图片交付**：默认生成一张 3.35:1 组合封面、正文插图、可编辑文件、提示词和相对 Markdown 图片链接，可选择使用 PicGo 上传
-- **自检清单**：交付规则、风格一致性、HKR 质检、按类型自然表达四层检查
+- **公众号标题层级**：保留一个 `#` 文档主标题，正文章节统一使用 `###` 三级标题，复制到公众号后更接近原生字号
+- **合并核查与表达提纯**：严守事实、归因、范围与确定程度底线，同时允许在不改原意的前提下润色节奏与表达张力
+- **后置少数派规范校对**：正文定型后再加载 `references/行文风格指南.md` 做末尾排版与标点校准，公众号场景下明确保留主文档的标题层级与短段规则
+- **风格校准**：公开中性基线加可选外部作者画像（`MP_ARTICLE_AUTHOR_PROFILE` 或 `~/.config/mp-article-writor/author-profile.md`）
+- **两种正文插图风格**：在 Step 1 选择归藏 social-card 排版卡片或归藏 material 材质插图，公众号封面固定使用 social-card
+- **本地优先的图片交付**：默认生成一张 `2412×720`（`3.35:1`）组合封面、正文插图、可编辑文件和相对 Markdown 图片链接，可按需启用 PicGo 上传
 
 ## 安装
 
@@ -200,7 +197,7 @@ npx skills add https://github.com/op7418/guizang-material-illustration --skill g
 
 缺少任一 Skill 时仍可完成文章写作，对应的视觉素材会被列为待完成项目，不会退回旧版提示词交付方式。
 
-2.2.0 版本增加按上下文执行的去模板化审读，修改时保留原意和确定程度，将禁词表与固定节奏检查改为功能判断，保留不可覆盖的初稿审读基线，并加入前置信息和大纲均已确认的完整工作流评测案例。2.1.1 版本将作者专属声音与写作样本移出公开包，增加可选的外部作者画像，并删除预设的写作技巧工具箱。2.1.0 版本增加文章类型路由、带集中来源记录的软件更新简报格式，以及公众号正文标题规则。2.0 版本使用实际静态视觉生产替代旧版提示词配图流程。旧版稳定源码保留在 `mp-article-writor--v1.0.0` 标签。
+3.0.0 版本为**破坏性变更**：随着模型能力升级，将 11 步串行流程精简为 4 步，将少数派风格指南后置到终稿校对阶段，将 `文章类型路由.md` 与 `去模板化审读.md` 核心规则合入 `SKILL.md`，移除 `.mp-article-review/` 基线目录、32 项打勾清单、HKR 评分模板与 4,000–8,000 字默认区间；同时推荐使用 Gemini 4 代模型并明确建议不要在 Codex 中使用。全部环境变量、外部作者画像路径、`local` 与 `picgo` 图片发布模式及视觉目录规范均保持向后兼容，详见 [CHANGELOG.md](CHANGELOG.md)。旧版稳定源码保留在提交 `131ca6d`（v2.2.0）及标签 `mp-article-writor--v2.0.0`、`mp-article-writor--v1.0.0`。
 
 仓库默认分支已经切换为 `main`。已有本地副本如果仍跟踪 `master`，请在远程分支清理前执行：
 
@@ -282,22 +279,15 @@ PicGo 不是必需依赖。保持默认的 `local` 模式，Skill 仍会生成�
 - 「发公众号」
 - 「把 9 月 7 日和 8 日的软件更新整理成一篇简洁的公众号简报」
 
-Skill 会按 11 步工作流依次执行。
+Skill 按 4 步轻量工作流依次执行。
 
 ## 工作流
 
 ```
-Step 1  理解作者意图    → 选择文章类型，确认切入角度、深度、主旨、素材、正文插图风格和输出目录
-Step 2  阅读参考资料    → 应用公开行文规范和可选的外部作者画像
-Step 3  设计大纲和风格  → 呈现大纲和视觉脚本，等待确认
-Step 4  编写初稿        → 按规则写作并保留不可覆盖的审读基线
-Step 5  独立审读        → 去模板化、语义风险、逻辑、结构和信息密度
-Step 6  事实核查        → 正文事实、视觉证据、素材来源和授权状态
-Step 7  修改初稿        → 逐条处理反馈
-Step 8  终审自检        → 对照作者素材、初稿基线、当前稿和视觉脚本
-Step 9  完成终稿        → 最终含义修改复核后更新文件 + 自检报告 + 标题推荐
-Step 10 生产静态视觉    → 组合封面 + 正文插图 + 本地链接或可选 PicGo 上传
-Step 11 交付检查        → 尺寸、图片发布状态、标签、数据、授权和静态输出
+Step 1  对齐意图与大纲          → 选择文章类型，只问缺失项，确认大纲与视觉清单
+Step 2  编写初稿                → 按需加载外部作者画像，按信息密度自然成稿
+Step 3  核查、提纯与少数派校对  → 事实与语义核查、表达提纯，后置加载少数派风格指南校准排版
+Step 4  视觉生产与交付          → 2412×720 组合封面、正文插图、本地路径或可选 PicGo 上传
 ```
 
 ## 自定义配置
