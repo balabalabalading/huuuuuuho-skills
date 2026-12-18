@@ -10,8 +10,8 @@
   "plugins": [
     {
       "name": "mp-article-writor",
-      "version": "2.2.0",
-      "description": "微信公众号多类型静态图文生成：文章路由、11步写作、视觉生产和交付工作流",
+      "version": "3.0.0",
+      "description": "微信公众号多类型静态图文生成（v3 轻量版）：4步写作、末尾少数派规范校对与视觉交付，推荐使用 Gemini 4 代模型",
       "source": "./skills/mp-article-writor",
       "strict": false,
       "skills": ["./"]
