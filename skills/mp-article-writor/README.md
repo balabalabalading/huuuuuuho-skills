@@ -21,7 +21,7 @@ A lightweight Agent Skill for creating WeChat Official Account (公众号) stati
 - **Combined verification & polishing**: Verifies facts, attribution, scope, and certainty while allowing natural rhythm and readability improvements without distorting facts or author stance
 - **Post-draft SSPai proofreading**: Defers `references/行文风格指南.md` until the draft is settled so typography rules do not dilute creative focus during drafting, while preserving WeChat heading and short-paragraph precedence
 - **Style calibration**: A neutral public baseline plus an optional external author profile (`MP_ARTICLE_AUTHOR_PROFILE` or `~/.config/mp-article-writor/author-profile.md`)
-- **Two illustration styles**: Choose Guizang social-card layouts or Guizang material illustrations during intake; the WeChat composite cover always uses the social-card skill
+- **Static illustrations**: Uses `guizang-social-card-skill` for the WeChat composite cover and explanatory cards, alongside existing screenshots, photos, and charts
 - **Local-first image delivery**: Produces one `2412×720` (`3.35:1`) composite WeChat cover, body illustrations, editable files, and relative Markdown image links by default; PicGo upload is optional
 
 ## Installation
@@ -34,14 +34,13 @@ In Claude Code:
 /plugin install mp-article-writor@huuuuuuho
 ```
 
-For the complete static visual workflow, install both optional Guizang skills. They are recommended prerequisites and are not installed automatically:
+The static visual workflow uses `guizang-social-card-skill`. Install it separately to generate covers and explanatory cards:
 
 ```bash
 npx skills add https://github.com/op7418/guizang-social-card-skill --skill guizang-social-card-skill
-npx skills add https://github.com/op7418/guizang-material-illustration --skill guizang-material-illustration
 ```
 
-The writing workflow still runs when either skill is missing. Visual outputs covered by the missing skill are listed as pending; the workflow does not fall back to the previous prompt-only delivery.
+If the skill is unavailable, you can still complete the article and use existing assets. The handoff lists the remaining cover and illustrations as pending.
 
 Version 3.0.0 is a **breaking change** motivated by upgraded model capabilities: it simplifies the 11-step serial workflow into 4 steps, moves the SSPai style guide to post-draft proofreading, folds `文章类型路由.md` and `去模板化审读.md` into `SKILL.md`, removes the `.mp-article-review/` baseline, 32-item checklist, HKR scoring template, and 4,000–8,000 word default range, recommends Gemini 4-generation models, and warns against running in Codex. All environment variables, external author profile paths, `local`/`picgo` publishing modes, and visual directory conventions remain backward-compatible. See [CHANGELOG.md](CHANGELOG.md) for full details. Earlier versions remain available at commit `131ca6d` (v2.2.0) and tags `mp-article-writor--v2.0.0` / `mp-article-writor--v1.0.0`.
 
@@ -175,7 +174,7 @@ The profile may define preferences under any of the five existing article types,
 - **合并核查与表达提纯**：严守事实、归因、范围与确定程度底线，同时允许在不改原意的前提下润色节奏与表达张力
 - **后置少数派规范校对**：正文定型后再加载 `references/行文风格指南.md` 做末尾排版与标点校准，公众号场景下明确保留主文档的标题层级与短段规则
 - **风格校准**：公开中性基线加可选外部作者画像（`MP_ARTICLE_AUTHOR_PROFILE` 或 `~/.config/mp-article-writor/author-profile.md`）
-- **两种正文插图风格**：在 Step 1 选择归藏 social-card 排版卡片或归藏 material 材质插图，公众号封面固定使用 social-card
+- **静态配图**：使用 `guizang-social-card-skill` 生成公众号组合封面和正文解释性插图，正文优先使用真实截图、照片和原始图表
 - **本地优先的图片交付**：默认生成一张 `2412×720`（`3.35:1`）组合封面、正文插图、可编辑文件和相对 Markdown 图片链接，可按需启用 PicGo 上传
 
 ## 安装
@@ -188,14 +187,13 @@ The profile may define preferences under any of the five existing article types,
 /plugin install mp-article-writor@huuuuuuho
 ```
 
-完整静态视觉工作流推荐安装以下两个归藏 Skill。它们不会随 mp-article-writor 自动安装：
+需要生成封面和正文解释性插图时，可单独安装 `guizang-social-card-skill`：
 
 ```bash
 npx skills add https://github.com/op7418/guizang-social-card-skill --skill guizang-social-card-skill
-npx skills add https://github.com/op7418/guizang-material-illustration --skill guizang-material-illustration
 ```
 
-缺少任一 Skill 时仍可完成文章写作，对应的视觉素材会被列为待完成项目，不会退回旧版提示词交付方式。
+该技能不可用时仍可完成文章和整理已有素材，需要生成的封面和插图会列为待完成。
 
 3.0.0 版本为**破坏性变更**：随着模型能力升级，将 11 步串行流程精简为 4 步，将少数派风格指南后置到终稿校对阶段，将 `文章类型路由.md` 与 `去模板化审读.md` 核心规则合入 `SKILL.md`，移除 `.mp-article-review/` 基线目录、32 项打勾清单、HKR 评分模板与 4,000–8,000 字默认区间；同时推荐使用 Gemini 4 代模型并明确建议不要在 Codex 中使用。全部环境变量、外部作者画像路径、`local` 与 `picgo` 图片发布模式及视觉目录规范均保持向后兼容，详见 [CHANGELOG.md](CHANGELOG.md)。旧版稳定源码保留在提交 `131ca6d`（v2.2.0）及标签 `mp-article-writor--v2.0.0`、`mp-article-writor--v1.0.0`。
 
