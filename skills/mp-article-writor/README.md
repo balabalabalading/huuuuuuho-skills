@@ -21,8 +21,8 @@ A lightweight Agent Skill for creating WeChat Official Account (公众号) stati
 - **Combined verification & polishing**: Verifies facts, attribution, scope, and certainty while allowing natural rhythm and readability improvements without distorting facts or author stance
 - **Post-draft SSPai proofreading**: Defers `references/行文风格指南.md` until the draft is settled so typography rules do not dilute creative focus during drafting, while preserving WeChat heading and short-paragraph precedence
 - **Style calibration**: A neutral public baseline plus an optional external author profile (`MP_ARTICLE_AUTHOR_PROFILE` or `~/.config/mp-article-writor/author-profile.md`)
-- **Static illustrations**: Uses `guizang-social-card-skill` for the WeChat composite cover and explanatory cards, alongside existing screenshots, photos, and charts
-- **Local-first image delivery**: Produces one `2412×720` (`3.35:1`) composite WeChat cover, body illustrations, editable files, and relative Markdown image links by default; PicGo upload is optional
+- **Static illustrations**: A WeChat static-only Visual Brief supplies titles, thesis, sections, supporting points or steps, paths to existing source materials (screenshots, photos and original charts) and the target directory. `guizang-social-card-skill` handles all cover and illustration design, canvas sizes, and styles. Automatic pre-draft checks and manifest delivery require a compatible version. Otherwise follow the installed version’s review process.
+- **Local-first image delivery**: Read `output/manifest.json` first. Set front matter `cover` to the main cover and insert body images by section. Record both independent covers (21:9 main and 1:1 share) in `SOURCES.md` when present. Only use `PROMPTS.md` as needed for AI text-to-image generation.
 
 ## Installation
 
@@ -59,14 +59,14 @@ git branch --set-upstream-to=origin/main main
 /plugin install mp-article-writor@huuuuuuho
 ```
 
-Forward-eval specifications are stored in `evals/evals.json`. Each case supplies all intake choices, a confirmed outline, an isolated `/tmp` output directory, and `local` image publishing so it can proceed without another user turn. These are model-behavior evaluations; the deterministic Node.js tests cover only the PicGo upload script.
+Forward-eval specifications are stored in `evals/evals.json`. Each case supplies all intake choices, a confirmed outline, an isolated `/tmp` output directory, and `local` image publishing so it can proceed without another user turn. These are model-behavior evaluations; the deterministic Node.js tests cover the PicGo script and local-mode documentation.
 
 ## Image publishing modes
 
 Image publishing defaults to `local`. This mode generates all images and uses relative Markdown paths such as:
 
 ```markdown
-![Diagram](article-assets/my-article/illustrations/V01-diagram.png)
+![Diagram](article-assets/my-article/output/example-diagram.png)
 ```
 
 The article remains complete and editable without PicGo. Upload the local images manually in the WeChat editor when publishing.
@@ -96,7 +96,8 @@ PICGO_REQUEST_TIMEOUT_MS=10000
 node scripts/upload-images-to-picgo.mjs \
   --article-title "My article" \
   --endpoint "http://127.0.0.1:36677/upload" \
-  --file "cover=/absolute/path/to/cover.png" \
+  --file "main-cover=/absolute/path/to/cover.png" \
+  --file "share-cover=/absolute/path/to/share.png" \
   --file "body-01=/absolute/path/to/V01.png"
 ```
 
@@ -109,11 +110,11 @@ Common failures:
 - HTTP 401: set the matching `PICGO_SERVER_SECRET`.
 - Non-HTTPS result: configure PicGo to return a public HTTPS URL before replacing article links.
 
-If PicGo is unavailable in explicit `picgo` mode, local files and relative links are preserved. The delivery report marks image publishing as pending and includes the retry command.
+Verify every HTTPS response returns a 2xx status and an image content type before replacing references. If upload or verification fails, local files and relative links are preserved. The delivery report marks image publishing as pending and includes the retry command.
 
 ### Without PicGo
 
-PicGo is not required. Keep the default `local` mode and the skill will still generate the article, composite cover, body illustrations, editable files, and relative Markdown image links. Upload those local images manually in the WeChat editor when publishing.
+PicGo is not required. Keep the default `local` mode and the skill will still generate the article, covers, body illustrations, editable files, and relative Markdown image links. Upload those local images manually in the WeChat editor when publishing.
 
 ## Usage
 
@@ -129,10 +130,10 @@ The Skill follows a lean 4-step workflow.
 ## Workflow
 
 ```
-Step 1  Align intent & outline         → Select article type, ask only missing gaps, confirm outline & visual list
+Step 1  Align intent & outline         → Select article type, ask only missing gaps, confirm outline & Visual Brief
 Step 2  Write first draft              → Apply optional author profile, draft naturally by information density
 Step 3  Verify, polish & SSPai check   → Fact-check, refine rhythm, load SSPai style guide for final typography pass
-Step 4  Produce visuals & deliver      → 2412×720 composite cover, body illustrations, local links or PicGo upload
+Step 4  Produce visuals & deliver      → Delegate design, read the manifest, write local or authorized PicGo links
 ```
 
 ## Customization
@@ -174,8 +175,8 @@ The profile may define preferences under any of the five existing article types,
 - **合并核查与表达提纯**：严守事实、归因、范围与确定程度底线，同时允许在不改原意的前提下润色节奏与表达张力
 - **后置少数派规范校对**：正文定型后再加载 `references/行文风格指南.md` 做末尾排版与标点校准，公众号场景下明确保留主文档的标题层级与短段规则
 - **风格校准**：公开中性基线加可选外部作者画像（`MP_ARTICLE_AUTHOR_PROFILE` 或 `~/.config/mp-article-writor/author-profile.md`）
-- **静态配图**：使用 `guizang-social-card-skill` 生成公众号组合封面和正文解释性插图，正文优先使用真实截图、照片和原始图表
-- **本地优先的图片交付**：默认生成一张 `2412×720`（`3.35:1`）组合封面、正文插图、可编辑文件和相对 Markdown 图片链接，可按需启用 PicGo 上传
+- **静态配图**：视觉需求单（Visual Brief）只传公众号静态图文限制、主标题与备选标题、主旨、章节与观点或步骤、已有真实素材路径（真实截图、照片和原始图表）及目标目录。`guizang-social-card-skill` 负责全部封面和正文插图设计、画板、风格。首稿前静默硬错检查与清单回收依赖配套新版，旧版按其现有流程核查。
+- **本地优先的图片交付**：优先读取 `output/manifest.json`，主封面写入 front matter 的 `cover`，正文图按章节引用。若有独立双封面，在 `SOURCES.md` 分别记录 21:9 主封面与 1:1 分享封面的路径和适用的链接。仅调用 AI 文生图时按需记录 `PROMPTS.md`。
 
 ## 安装
 
@@ -212,14 +213,14 @@ git branch --set-upstream-to=origin/main main
 /plugin install mp-article-writor@huuuuuuho
 ```
 
-前向行为评测定义在 `evals/evals.json`。每个案例均提供完整的前置信息、已确认大纲、隔离的 `/tmp` 输出目录和 `local` 图片发布方式，可以在没有后续用户回复的情况下继续。它们属于模型行为评测；确定性的 Node.js 测试只覆盖 PicGo 上传脚本。
+前向行为评测定义在 `evals/evals.json`。每个案例均提供完整的前置信息、已确认大纲、隔离的 `/tmp` 输出目录和 `local` 图片发布方式，可以在没有后续用户回复的情况下继续。它们属于模型行为评测；确定性的 Node.js 测试覆盖 PicGo 上传脚本和本地模式文档约定。
 
 ## 图片发布模式
 
 图片发布默认使用 `local`。该模式生成全部图片，并在文章中使用相对 Markdown 路径，例如：
 
 ```markdown
-![关系图](article-assets/my-article/illustrations/V01-关系图.png)
+![关系图](article-assets/my-article/output/example-关系图.png)
 ```
 
 没有安装 PicGo 时，文章和图片仍然正常生成并保持可编辑。正式发布公众号时，在公众号编辑器中手动上传这些本地图片。
@@ -249,7 +250,8 @@ PICGO_REQUEST_TIMEOUT_MS=10000
 node scripts/upload-images-to-picgo.mjs \
   --article-title "文章标题" \
   --endpoint "http://127.0.0.1:36677/upload" \
-  --file "封面=/绝对路径/cover.png" \
+  --file "主封面=/绝对路径/cover.png" \
+  --file "分享封面=/绝对路径/share.png" \
   --file "正文01=/绝对路径/V01.png"
 ```
 
@@ -262,11 +264,11 @@ node scripts/upload-images-to-picgo.mjs \
 - HTTP 401，设置与 PicGo Server 一致的 `PICGO_SERVER_SECRET`。
 - 返回非 HTTPS 地址，先在 PicGo 中配置公开 HTTPS 域名，再替换文章链接。
 
-显式使用 `picgo` 模式但服务不可用时，本地文件和相对路径会保留。交付报告将图片发布标记为待完成，并提供重新执行命令。
+逐图确认 HTTPS 响应为 `2xx` 且内容类型为图片后再替换引用。上传或验证失败时，本地文件和相对路径会保留。交付报告将图片发布标记为待完成，并提供重新执行命令。
 
 ### 没有 PicGo
 
-PicGo 不是必需依赖。保持默认的 `local` 模式，Skill 仍会生成文章、组合封面、正文插图、可编辑文件和相对 Markdown 图片链接。正式发布时，在公众号编辑器中手动上传这些本地图片。
+PicGo 不是必需依赖。保持默认的 `local` 模式，Skill 仍会生成文章、封面、正文插图、可编辑文件和相对 Markdown 图片链接。正式发布时，在公众号编辑器中手动上传这些本地图片。
 
 ## 使用
 
@@ -282,10 +284,10 @@ Skill 按 4 步轻量工作流依次执行。
 ## 工作流
 
 ```
-Step 1  对齐意图与大纲          → 选择文章类型，只问缺失项，确认大纲与视觉清单
+Step 1  对齐意图与大纲          → 选择文章类型，只问缺失项，确认大纲与视觉需求单
 Step 2  编写初稿                → 按需加载外部作者画像，按信息密度自然成稿
 Step 3  核查、提纯与少数派校对  → 事实与语义核查、表达提纯，后置加载少数派风格指南校准排版
-Step 4  视觉生产与交付          → 2412×720 组合封面、正文插图、本地路径或可选 PicGo 上传
+Step 4  视觉生产与交付          → 委托设计，按清单回收成品，写入本地路径或已授权的 PicGo 链接
 ```
 
 ## 自定义配置

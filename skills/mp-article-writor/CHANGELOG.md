@@ -1,5 +1,11 @@
 # Changelog — mp-article-writor
 
+## [Unreleased]
+
+- 通过视觉需求单将封面和正文插图设计、画板、风格与首稿前静态检查交给 `guizang-social-card-skill`。
+- 优先读取 `output/manifest.json` 回收正式图片，主封面写入 `cover`，独立双封面分别记入 `SOURCES.md`。保留原有图片发布授权和上传脚本。
+- 精简视觉路由和公众号末尾校对指南，仅在调用 AI 文生图时按需记录 `PROMPTS.md`。
+
 ## [3.0.0] - 2026-12-11 (Breaking Change)
 
 ### 为什么做这次破坏性变更
@@ -33,7 +39,7 @@ v3.0.0 将整套 Skill 彻底瘦身，保留真正有价值的事实边界、文
 以下接口与交付约定与 v2.2.0 完全兼容：
 - 外部作者画像加载顺序与环境变量 `MP_ARTICLE_AUTHOR_PROFILE`、`~/.config/mp-article-writor/author-profile.md`。
 - 图片发布模式 `local`（默认）与 `picgo`，环境变量 `MP_ARTICLE_IMAGE_MODE`、`PICGO_SERVER_URL`、`PICGO_SERVER_SECRET`、`PICGO_REQUEST_TIMEOUT_MS` 及 `scripts/upload-images-to-picgo.mjs`。
-- 公众号 `2412×720`（`3.35:1`）单张组合封面、归藏视觉 Skill 路由及 `<输出目录>/article-assets/<文章标识>/` 目录结构。
+- 归藏视觉 Skill 路由及 `<输出目录>/article-assets/<文章标识>/` 目录结构。
 - 终稿 front matter 格式。
 
 ### 回退指引
